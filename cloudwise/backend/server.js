@@ -7,7 +7,7 @@ export const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(health);
-app.get('/', (_req, res) => res.json({ message: 'CloudWise API. Try GET /health' }));
+app.get('/', (_req, res) => res.json({ message: 'CloudWise API. Try GET /api/health' }));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = process.env.PORT || 5000;

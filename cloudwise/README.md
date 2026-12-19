@@ -57,7 +57,7 @@ cd cloudwise/backend && npm install && npm start
 cd cloudwise/frontend && npm install && npm run dev
 # Frontend: http://localhost:5173
 ```
-For local frontend development, Vite proxies are not currently configured; the dashboard health check expects the same-origin `/api/health` route. Use `vercel dev` from the repository root to run both Vercel services together locally, after installing the Vercel CLI and linking the project.
+Vite proxies `/api/*` requests to the local Express server at `http://localhost:5000`. For a local run that mirrors Vercel routing, you can also use `vercel dev` from the repository root after installing the Vercel CLI and linking the project.
 
 ## Environment variables
 No frontend API URL is needed: the dashboard uses the same-origin `/api/health` path. `PORT` is used by the backend for local development; Vercel supplies the runtime port.
@@ -78,7 +78,7 @@ cd cloudwise/frontend && npm test
 cd cloudwise/backend && npm test
 cd cloudwise/frontend && npm run build
 ``
-The backend health test should be updated to request `/api/health` if it currently expects the old `/health` path.
+The dashboard health request and backend route both use `/api/health`.
 
 ## Screenshots
 _Add your own screenshots here after running the app._

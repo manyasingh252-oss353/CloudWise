@@ -10,7 +10,7 @@ Recommend models from real user inputs, calculate costs correctly, simulate 24-h
 On-demand self-service, broad network access, resource pooling, virtualization, rapid elasticity, measured service, IaaS/PaaS/SaaS, four deployment models, cloud economics, pay-as-you-go, auto-scaling and utilization.
 
 ## Technology stack
-React + Vite, JavaScript, Tailwind CSS 3, React Router, Lucide React, Recharts; Node.js + Express (REST); Vercel (frontend), Render (backend), GitHub. **No database**: no feature needs persistence.
+React + Vite, JavaScript, Tailwind CSS 3, React Router, Lucide React, Recharts; Node.js + Express (REST); Vercel Services (frontend and backend in one project), GitHub. **No database**: no feature needs persistence.
 
 ## Architecture
 ```mermaid
@@ -21,12 +21,12 @@ flowchart TD
   F --> C[Cost Calculation Engine]
   F --> A[Auto-Scaling Simulation Engine]
   F --> P[Personal Variant Generator]
-  F -->|GET /health| B[Express API on Render]
+  F -->|GET /api/health| B[Express API on Vercel]
 ```
 | Layer | Technology / service | Responsibility |
 |---|---|---|
-| Frontend | React on Vercel | UI and all four engines (pure JS functions in `frontend/src/utils`) |
-| Backend | Express on Render | `GET /health` |
+| Frontend | React + Vite on Vercel | UI and all four engines (pure JS functions in `frontend/src/utils`) |
+| Backend | Express on Vercel | `GET /api/health`; public only through the `/api/*` rewrite |
 | Database | none | not required |
 
 ## Features
@@ -49,27 +49,36 @@ The multiplier applies to hours 09:00–17:00 of the simulator. If initial < min
 Small/Medium/Large VM ₹2/₹5/₹10 per hour; storage ₹0.50/GB/month; database Basic/Standard/Advanced ₹300/₹700/₹1,500 per month; bandwidth ₹1/GB; support Basic free, Standard ₹200/month. Config: `frontend/src/config/rateCard.js`.
 
 ## Installation and local run
+Run these commands in separate terminals:
 ```bash
-cd backend && npm install && npm start      # http://localhost:5000/health
-cd frontend && npm install && npm run dev   # http://localhost:5173
+cd cloudwise/backend && npm install && npm start
+# Backend: http://localhost:5000/api/health
+
+cd cloudwise/frontend && npm install && npm run dev
+# Frontend: http://localhost:5173
 ```
+For local frontend development, Vite proxies are not currently configured; the dashboard health check expects the same-origin `/api/health` route. Use `vercel dev` from the repository root to run both Vercel services together locally, after installing the Vercel CLI and linking the project.
 
 ## Environment variables
-See `.env.example`. `VITE_API_URL` (frontend) points to the backend for the dashboard status badge; `PORT` (backend) is set automatically by Render.
+No frontend API URL is needed: the dashboard uses the same-origin `/api/health` path. `PORT` is used by the backend for local development; Vercel supplies the runtime port.
 
 ## API documentation
-`GET /health` → 200 `{ "status": "ok", "application": "CloudWise", "version": "1.0.0" }`
+`GET /api/health` → 200 `{ "status": "ok", "application": "CloudWise", "version": "1.0.0" }`
 
-## Deployment (free tiers only; check current limits first; never enter card details)
-1. Push to GitHub. 2. **Render**: New Web Service, root `backend`, build `npm install`, start `npm start`, Free plan. 3. **Vercel**: import repo, root `frontend`, framework Vite, add `VITE_API_URL` = Render URL. 4. Open `<render-url>/health` and confirm the JSON.
-Render free services sleep when idle, so the first request can take about a minute; open /health before the demo.
+## Deployment on Vercel
+1. Import this GitHub repository into Vercel.
+2. Set the project root directory to the repository root (do not set it to `cloudwise/frontend`).
+3. Keep the root `vercel.json` in place. It defines two services: `backend` (Express) and `frontend` (Vite).
+4. Deploy the project. The frontend is public at `/`; the backend is reached through the public `/api/*` rewrite. There are no service bindings because the browser calls the public same-origin API path; no backend-to-backend calls exist.
+5. Verify the dashboard reports the backend as online and visit `/api/health` to confirm the JSON response.
 
 ## Testing
 ```bash
-cd frontend && npm test   # 18 tests: service/deployment recommendations, cost formulas, variants, scaling limits, invalid input
-cd backend && npm test    # health endpoint
-```
-Last local run: all frontend (18) and backend (1) tests passed and `npm run build` succeeded. No deployment has been done yet.
+cd cloudwise/frontend && npm test
+cd cloudwise/backend && npm test
+cd cloudwise/frontend && npm run build
+``
+The backend health test should be updated to request `/api/health` if it currently expects the old `/health` path.
 
 ## Screenshots
 _Add your own screenshots here after running the app._
@@ -77,7 +86,7 @@ _Add your own screenshots here after running the app._
 ## Links (fill in after you deploy; do not invent)
 - Live application URL: _TBD_
 - Health endpoint URL: _TBD_
-- GitHub repository: _TBD_
+- GitHub repository: https://github.com/manyasingh252-oss353/CloudWise
 - Demo video (2–3 min): _TBD_
 
 ## Limitations and future work

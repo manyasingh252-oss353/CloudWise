@@ -28,9 +28,13 @@ export default function Dashboard() {
   const { serviceAnswers, deployAnswers, cost, scale } = useApp();
   const [health, setHealth] = useState('checking');
   useEffect(() => {
-    const url = import.meta.env.VITE_API_URL;
-    if (!url) { setHealth('not configured'); return; }
-    fetch(`${url}/health`).then((r) => r.json()).then((d) => setHealth(d.status === 'ok' ? 'online' : 'error')).catch(() => setHealth('offline'));
+    fetch('/api/health')
+      .then((r) => {
+        if (!r.ok) throw new Error('Health check failed');
+        return r.json();
+      })
+      .then((d) => setHealth(d.status === 'ok' ? 'online' : 'error'))
+      .catch(() => setHealth('offline'));
   }, []);
 
   const svc = isComplete(SERVICE_QUESTIONS, serviceAnswers) ? scoreModels(SERVICE_TABLE, serviceAnswers, SERVICE_MODELS).best : null;
